@@ -146,41 +146,24 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 	transform: scale(1.2);
 }
 
-/* Animaci&oacute;n para ocultar bloque "Chief Money" */
+/* Animacion para ocultar bloque "Chief Money" */
 .page-id-2356 .chiefmoney {
   animation: hideBlock 6s forwards;
 }
 
-@keyframes hideBlock {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    display: none;
-  }
-}
-
-/* Animaci&oacute;n para ocultar bloque "Chief Music" */
+/* Animacion para ocultar bloque "Chief Music" */
 .page-id-1498 .chiefmusic {
   animation: hideBlock 11.3s forwards;
 }
 
-@keyframes hideBlock {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    display: none;
-  }
-}
-
-/* Animaci&oacute;n para ocultar bloque "Chief Video" */
+/* Animacion para ocultar bloque "Chief Video" */
 .page-id-1496 .chiefclip {
   animation: hideBlock 3s forwards;
 }
 
+/* Un solo keyframe compartido (antes estaba repetido 3 veces).
+   El display:none se aplica ademas por JS (ver script en <head>),
+   porque Firefox no anima display dentro de @keyframes. */
 @keyframes hideBlock {
   0% {
     opacity: 1;
@@ -227,6 +210,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 		animation: hideBlock 5s forwards;
 }
 
+
 /* Apariencia Videos */
 .videoS,.audioS, {
     display: flex;
@@ -266,6 +250,28 @@ video::-webkit-media-controls-overlay-play-button {
 </style>
 	<link rel="stylesheet" id="otter-animation-css" href="../wp-content/plugins/blocks-animation/build/animation/index.css?ver=bba681f823090ae1664e" media="all">
 
+<script id="chief-hide-fix">
+/* Fix Firefox: oculta con display:none los bloques "Chief" cuando termina su animacion CSS.
+   Firefox no aplica display:none dentro de @keyframes; esto lo hace igual en todos los navegadores. */
+(function () {
+  var SEL = '.chiefmoney, .chiefmusic, .chiefclip, #trp-floater-ls';
+  function hide(el) { if (el && el.style.display !== 'none') el.style.setProperty('display', 'none', 'important'); }
+  // 1) Cuando termina la animacion CSS (el tiempo sigue definido en el CSS)
+  document.addEventListener('animationend', function (e) {
+    if (e.animationName === 'hideBlock' && e.target.matches && e.target.matches(SEL)) hide(e.target);
+  }, true);
+  // 2) Respaldo por tiempo, por si el navegador no dispara animationend
+  function arm() {
+    document.querySelectorAll(SEL).forEach(function (el) {
+      var cs = getComputedStyle(el);
+      if (cs.animationName.indexOf('hideBlock') === -1) return;
+      var ms = parseFloat(cs.animationDuration) * 1000;
+      if (ms > 0) setTimeout(function () { hide(el); }, ms + 150);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm); else arm();
+})();
+</script>
 </head>
 
 
